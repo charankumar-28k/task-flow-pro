@@ -42,10 +42,20 @@ function ResetPassword() {
           <h1 className="mt-5 text-2xl font-bold text-gradient">Set a new password</h1>
         </div>
         <form onSubmit={handleSubmit} className="glass-strong rounded-3xl p-7">
-          <Label htmlFor="pwd" className="text-foreground/80">New password</Label>
+          <Label htmlFor="pwd" className="text-foreground/80">
+            New password
+          </Label>
           <div className="relative mt-1.5">
             <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input id="pwd" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="glass-soft pl-9" />
+            <Input
+              id="pwd"
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="glass-soft pl-9"
+            />
           </div>
           <Button type="submit" disabled={busy} className="mt-5 w-full gradient-primary text-white">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Update password"}

@@ -6,7 +6,11 @@ export function Logo({ size = 48, animated = false }: { size?: number; animated?
       className={`relative inline-flex items-center justify-center rounded-2xl gradient-primary ${animated ? "animate-logo-pop animate-logo-glow" : ""}`}
       style={{ width: size, height: size }}
     >
-      <CheckSquare className="text-white" style={{ width: size * 0.55, height: size * 0.55 }} strokeWidth={2.5} />
+      <CheckSquare
+        className="text-white"
+        style={{ width: size * 0.55, height: size * 0.55 }}
+        strokeWidth={2.5}
+      />
     </div>
   );
 }

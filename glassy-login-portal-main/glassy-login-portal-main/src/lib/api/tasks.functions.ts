@@ -35,11 +35,11 @@ export const getTaskStats = createServerFn({ method: "POST" })
 
     if (error) throw new Error(error.message);
 
-    const total      = tasks?.length ?? 0;
-    const completed  = tasks?.filter((t) => t.status === "Completed").length ?? 0;
+    const total = tasks?.length ?? 0;
+    const completed = tasks?.filter((t) => t.status === "Completed").length ?? 0;
     const inProgress = tasks?.filter((t) => t.status === "In Progress").length ?? 0;
-    const pending    = tasks?.filter((t) => t.status === "Pending").length ?? 0;
-    const overdue    = tasks?.filter((t) => t.status === "Overdue").length ?? 0;
+    const pending = tasks?.filter((t) => t.status === "Pending").length ?? 0;
+    const overdue = tasks?.filter((t) => t.status === "Overdue").length ?? 0;
 
     const byCategory = (tasks ?? []).reduce<Record<string, number>>((acc, t) => {
       acc[t.category] = (acc[t.category] ?? 0) + 1;

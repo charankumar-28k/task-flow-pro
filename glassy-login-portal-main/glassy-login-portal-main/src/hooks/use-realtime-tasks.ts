@@ -83,29 +83,43 @@ export function useRealtimeTasks(userId: string | undefined) {
 
     const channel = supabase
       .channel(`tasks:${userId}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "tasks", filter: `user_id=eq.${userId}` }, (payload) => {
-        const newTask = payload.new as Task;
-        queryClient.setQueryData(TASKS_KEY(userId), (prev: Task[] = []) =>
-          prev.some((t) => t.id === newTask.id)
-            ? prev
-            : [...prev, newTask].sort((a, b) => (a.due_date ?? "9999") < (b.due_date ?? "9999") ? -1 : 1)
-        );
-        pushActivity("INSERT", newTask.title);
-      })
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "tasks", filter: `user_id=eq.${userId}` }, (payload) => {
-        const updated = payload.new as Task;
-        queryClient.setQueryData(TASKS_KEY(userId), (prev: Task[] = []) =>
-          prev.map((t) => (t.id === updated.id ? updated : t))
-        );
-        pushActivity("UPDATE", updated.title);
-      })
-      .on("postgres_changes", { event: "DELETE", schema: "public", table: "tasks", filter: `user_id=eq.${userId}` }, (payload) => {
-        const deleted = payload.old as { id: string; title?: string };
-        queryClient.setQueryData(TASKS_KEY(userId), (prev: Task[] = []) =>
-          prev.filter((t) => t.id !== deleted.id)
-        );
-        pushActivity("DELETE", deleted.title ?? "Task");
-      })
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "tasks", filter: `user_id=eq.${userId}` },
+        (payload) => {
+          const newTask = payload.new as Task;
+          queryClient.setQueryData(TASKS_KEY(userId), (prev: Task[] = []) =>
+            prev.some((t) => t.id === newTask.id)
+              ? prev
+              : [...prev, newTask].sort((a, b) =>
+                  (a.due_date ?? "9999") < (b.due_date ?? "9999") ? -1 : 1,
+                ),
+          );
+          pushActivity("INSERT", newTask.title);
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "tasks", filter: `user_id=eq.${userId}` },
+        (payload) => {
+          const updated = payload.new as Task;
+          queryClient.setQueryData(TASKS_KEY(userId), (prev: Task[] = []) =>
+            prev.map((t) => (t.id === updated.id ? updated : t)),
+          );
+          pushActivity("UPDATE", updated.title);
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "DELETE", schema: "public", table: "tasks", filter: `user_id=eq.${userId}` },
+        (payload) => {
+          const deleted = payload.old as { id: string; title?: string };
+          queryClient.setQueryData(TASKS_KEY(userId), (prev: Task[] = []) =>
+            prev.filter((t) => t.id !== deleted.id),
+          );
+          pushActivity("DELETE", deleted.title ?? "Task");
+        },
+      )
       .subscribe((s) => {
         if (s === "SUBSCRIBED") setWsStatus("live");
         else if (s === "CLOSED" || s === "CHANNEL_ERROR") setWsStatus("offline");
@@ -113,65 +127,83 @@ export function useRealtimeTasks(userId: string | undefined) {
       });
 
     const goOffline = () => setWsStatus("offline");
-    const goOnline  = () => { setWsStatus("connecting"); refetch().then(() => setWsStatus("live")); };
+    const goOnline = () => {
+      setWsStatus("connecting");
+      refetch().then(() => setWsStatus("live"));
+    };
     window.addEventListener("offline", goOffline);
-    window.addEventListener("online",  goOnline);
+    window.addEventListener("online", goOnline);
 
     return () => {
       supabase.removeChannel(channel);
       window.removeEventListener("offline", goOffline);
-      window.removeEventListener("online",  goOnline);
+      window.removeEventListener("online", goOnline);
     };
   }, [userId, queryClient, pushActivity, refetch]);
 
   // ── Mutations with optimistic updates ────────────────────────────────────
-  const addTask = useCallback(async (payload: Omit<TaskInsert, "user_id">) => {
-    if (!userId) return;
-    const result = await createTask({ ...payload, user_id: userId });
-    if (result.error) { toast.error(result.error); return; }
-    toast.success("Task added");
-  }, [userId]);
+  const addTask = useCallback(
+    async (payload: Omit<TaskInsert, "user_id">) => {
+      if (!userId) return;
+      const result = await createTask({ ...payload, user_id: userId });
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success("Task added");
+    },
+    [userId],
+  );
 
-  const editTask = useCallback(async (id: string, updates: TaskUpdate) => {
-    // Optimistic: apply immediately to cache
-    queryClient.setQueryData(TASKS_KEY(userId!), (prev: Task[] = []) =>
-      prev.map((t) => (t.id === id ? { ...t, ...updates } : t))
-    );
-    const result = await updateTask(id, updates);
-    if (result.error) {
-      toast.error(result.error);
-      refetch(); // rollback
-      return;
-    }
-    toast.success("Task updated");
-  }, [userId, queryClient, refetch]);
+  const editTask = useCallback(
+    async (id: string, updates: TaskUpdate) => {
+      // Optimistic: apply immediately to cache
+      queryClient.setQueryData(TASKS_KEY(userId!), (prev: Task[] = []) =>
+        prev.map((t) => (t.id === id ? { ...t, ...updates } : t)),
+      );
+      const result = await updateTask(id, updates);
+      if (result.error) {
+        toast.error(result.error);
+        refetch(); // rollback
+        return;
+      }
+      toast.success("Task updated");
+    },
+    [userId, queryClient, refetch],
+  );
 
-  const toggleTask = useCallback(async (task: Task) => {
-    const next = task.status === "Completed" ? "Pending" : "Completed";
-    // Optimistic
-    queryClient.setQueryData(TASKS_KEY(userId!), (prev: Task[] = []) =>
-      prev.map((t) => (t.id === task.id ? { ...t, status: next } : t))
-    );
-    const result = await toggleTaskComplete(task);
-    if (result.error) {
-      toast.error(result.error);
-      refetch();
-    }
-  }, [userId, queryClient, refetch]);
+  const toggleTask = useCallback(
+    async (task: Task) => {
+      const next = task.status === "Completed" ? "Pending" : "Completed";
+      // Optimistic
+      queryClient.setQueryData(TASKS_KEY(userId!), (prev: Task[] = []) =>
+        prev.map((t) => (t.id === task.id ? { ...t, status: next } : t)),
+      );
+      const result = await toggleTaskComplete(task);
+      if (result.error) {
+        toast.error(result.error);
+        refetch();
+      }
+    },
+    [userId, queryClient, refetch],
+  );
 
-  const removeTask = useCallback(async (id: string) => {
-    // Optimistic
-    queryClient.setQueryData(TASKS_KEY(userId!), (prev: Task[] = []) =>
-      prev.filter((t) => t.id !== id)
-    );
-    const result = await deleteTask(id);
-    if (result.error) {
-      toast.error(result.error);
-      refetch();
-      return;
-    }
-    toast.success("Task deleted");
-  }, [userId, queryClient, refetch]);
+  const removeTask = useCallback(
+    async (id: string) => {
+      // Optimistic
+      queryClient.setQueryData(TASKS_KEY(userId!), (prev: Task[] = []) =>
+        prev.filter((t) => t.id !== id),
+      );
+      const result = await deleteTask(id);
+      if (result.error) {
+        toast.error(result.error);
+        refetch();
+        return;
+      }
+      toast.success("Task deleted");
+    },
+    [userId, queryClient, refetch],
+  );
 
   return {
     tasks,

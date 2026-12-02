@@ -17,10 +17,10 @@ export async function getTaskStats({ data }: { data: { userId: string } }) {
     .select("status, priority, category")
     .eq("user_id", data.userId);
   return {
-    total:      tasks?.length ?? 0,
-    completed:  tasks?.filter(t => t.status === "Completed").length ?? 0,
-    inProgress: tasks?.filter(t => t.status === "In Progress").length ?? 0,
-    pending:    tasks?.filter(t => t.status === "Pending").length ?? 0,
-    overdue:    tasks?.filter(t => t.status === "Overdue").length ?? 0,
+    total: tasks?.length ?? 0,
+    completed: tasks?.filter((t) => t.status === "Completed").length ?? 0,
+    inProgress: tasks?.filter((t) => t.status === "In Progress").length ?? 0,
+    pending: tasks?.filter((t) => t.status === "Pending").length ?? 0,
+    overdue: tasks?.filter((t) => t.status === "Overdue").length ?? 0,
   };
 }

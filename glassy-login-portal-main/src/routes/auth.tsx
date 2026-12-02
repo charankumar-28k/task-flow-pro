@@ -7,7 +7,16 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
-import { Mail, Lock, User as UserIcon, ArrowRight, Loader2, ShieldCheck, Eye, EyeOff } from "lucide-react";
+import {
+  Mail,
+  Lock,
+  User as UserIcon,
+  ArrowRight,
+  Loader2,
+  ShieldCheck,
+  Eye,
+  EyeOff,
+} from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
@@ -62,7 +71,9 @@ function AuthPage() {
         if (error) {
           if (error.message.toLowerCase().includes("email not confirmed")) {
             await supabase.auth.resend({ type: "signup", email });
-            toast.error("Email not confirmed. A new confirmation link has been sent to your inbox.");
+            toast.error(
+              "Email not confirmed. A new confirmation link has been sent to your inbox.",
+            );
             setBusy(false);
             return;
           }
@@ -106,8 +117,14 @@ function AuthPage() {
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
       {/* animated blobs */}
       <div className="pointer-events-none absolute -top-20 -left-20 h-96 w-96 rounded-full bg-[oklch(0.78_0.2_320/0.55)] blur-3xl animate-blob" />
-      <div className="pointer-events-none absolute -bottom-32 -right-20 h-[28rem] w-[28rem] rounded-full bg-[oklch(0.7_0.22_265/0.5)] blur-3xl animate-blob" style={{ animationDelay: "3s" }} />
-      <div className="pointer-events-none absolute top-1/3 right-1/4 h-72 w-72 rounded-full bg-[oklch(0.8_0.16_25/0.45)] blur-3xl animate-blob" style={{ animationDelay: "6s" }} />
+      <div
+        className="pointer-events-none absolute -bottom-32 -right-20 h-[28rem] w-[28rem] rounded-full bg-[oklch(0.7_0.22_265/0.5)] blur-3xl animate-blob"
+        style={{ animationDelay: "3s" }}
+      />
+      <div
+        className="pointer-events-none absolute top-1/3 right-1/4 h-72 w-72 rounded-full bg-[oklch(0.8_0.16_25/0.45)] blur-3xl animate-blob"
+        style={{ animationDelay: "6s" }}
+      />
 
       {/* 3D rotating carousel — background flair */}
       <div className="pointer-events-none absolute inset-0 hidden md:flex items-center justify-center opacity-60">
@@ -121,7 +138,9 @@ function AuthPage() {
               { label: "Grow", t: "rotateY(240deg) translateZ(340px)" },
               { label: "Win", t: "rotateY(300deg) translateZ(340px)" },
             ].map((c) => (
-              <div key={c.label} className="card-face" style={{ transform: c.t }}>{c.label}</div>
+              <div key={c.label} className="card-face" style={{ transform: c.t }}>
+                {c.label}
+              </div>
             ))}
           </div>
         </div>
@@ -130,10 +149,16 @@ function AuthPage() {
       <div className="relative z-10 w-full max-w-md">
         <div className="mb-8 flex flex-col items-center text-center">
           {showLogo && <Logo size={80} animated />}
-          <h1 className="mt-5 text-3xl font-bold tracking-tight animate-float-up" style={{ animationDelay: "0.4s" }}>
+          <h1
+            className="mt-5 text-3xl font-bold tracking-tight animate-float-up"
+            style={{ animationDelay: "0.4s" }}
+          >
             <span className="text-gradient">TaskFlow</span>
           </h1>
-          <p className="mt-2 text-sm text-muted-foreground animate-float-up" style={{ animationDelay: "0.55s" }}>
+          <p
+            className="mt-2 text-sm text-muted-foreground animate-float-up"
+            style={{ animationDelay: "0.55s" }}
+          >
             {mode === "login" && "Welcome back. Sign in to continue."}
             {mode === "signup" && "Create your account to get started."}
             {mode === "forgot" && "Enter your email to reset your password."}
@@ -147,36 +172,73 @@ function AuthPage() {
         >
           {mode === "signup" && (
             <div className="mb-4">
-              <Label htmlFor="name" className="text-foreground/80">Name</Label>
+              <Label htmlFor="name" className="text-foreground/80">
+                Name
+              </Label>
               <div className="relative mt-1.5">
                 <UserIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Alex Johnson" className="glass-soft pl-9" />
+                <Input
+                  id="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Alex Johnson"
+                  className="glass-soft pl-9"
+                />
               </div>
             </div>
           )}
 
           <div className="mb-4">
-            <Label htmlFor="email" className="text-foreground/80">Email</Label>
+            <Label htmlFor="email" className="text-foreground/80">
+              Email
+            </Label>
             <div className="relative mt-1.5">
               <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="glass-soft pl-9" />
+              <Input
+                id="email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="glass-soft pl-9"
+              />
             </div>
           </div>
 
           {mode !== "forgot" && (
             <div className="mb-4">
               <div className="flex items-center justify-between">
-                <Label htmlFor="password" className="text-foreground/80">Password</Label>
+                <Label htmlFor="password" className="text-foreground/80">
+                  Password
+                </Label>
                 {mode === "login" && (
-                  <button type="button" onClick={() => setMode("forgot")} className="text-xs text-primary hover:underline">
+                  <button
+                    type="button"
+                    onClick={() => setMode("forgot")}
+                    className="text-xs text-primary hover:underline"
+                  >
                     Forgot password?
                   </button>
                 )}
               </div>
               <div className="relative mt-1.5">
                 <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input id="password" type={showPassword ? "text" : "password"} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="glass-soft pl-9 pr-10" />
-                <button type="button" onClick={() => setShowPassword(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="glass-soft pl-9 pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
@@ -184,9 +246,12 @@ function AuthPage() {
                 <div className="mt-2 space-y-1">
                   <div className="flex gap-1">
                     {Array.from({ length: 5 }).map((_, i) => (
-                      <div key={i} className={`h-1.5 flex-1 rounded-full transition-all ${
-                        i < pwStrength.score ? pwStrength.color : "bg-white/30"
-                      }`} />
+                      <div
+                        key={i}
+                        className={`h-1.5 flex-1 rounded-full transition-all ${
+                          i < pwStrength.score ? pwStrength.color : "bg-white/30"
+                        }`}
+                      />
                     ))}
                   </div>
                   <p className="text-[11px] text-muted-foreground">{pwStrength.label}</p>
@@ -195,8 +260,14 @@ function AuthPage() {
             </div>
           )}
 
-          <Button type="submit" disabled={busy} className="mt-2 w-full gradient-primary text-white hover:opacity-90">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : (
+          <Button
+            type="submit"
+            disabled={busy}
+            className="mt-2 w-full gradient-primary text-white hover:opacity-90"
+          >
+            {busy ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
               <>
                 {mode === "login" && "Sign in"}
                 {mode === "signup" && "Create account"}
@@ -208,7 +279,7 @@ function AuthPage() {
 
           {mode === "login" && (
             <>
-                  <div className="mt-3 flex items-center justify-center gap-1.5 rounded-2xl glass-soft py-2 text-xs text-muted-foreground">
+              <div className="mt-3 flex items-center justify-center gap-1.5 rounded-2xl glass-soft py-2 text-xs text-muted-foreground">
                 <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                 Secured by Supabase Auth · Row Level Security enabled
               </div>
@@ -217,17 +288,37 @@ function AuthPage() {
 
           <div className="mt-6 text-center text-sm text-muted-foreground">
             {mode === "login" && (
-              <>Don't have an account?{" "}
-                <button type="button" onClick={() => setMode("signup")} className="font-medium text-primary hover:underline">Sign up</button>
+              <>
+                Don't have an account?{" "}
+                <button
+                  type="button"
+                  onClick={() => setMode("signup")}
+                  className="font-medium text-primary hover:underline"
+                >
+                  Sign up
+                </button>
               </>
             )}
             {mode === "signup" && (
-              <>Already have an account?{" "}
-                <button type="button" onClick={() => setMode("login")} className="font-medium text-primary hover:underline">Sign in</button>
+              <>
+                Already have an account?{" "}
+                <button
+                  type="button"
+                  onClick={() => setMode("login")}
+                  className="font-medium text-primary hover:underline"
+                >
+                  Sign in
+                </button>
               </>
             )}
             {mode === "forgot" && (
-              <button type="button" onClick={() => setMode("login")} className="font-medium text-primary hover:underline">Back to sign in</button>
+              <button
+                type="button"
+                onClick={() => setMode("login")}
+                className="font-medium text-primary hover:underline"
+              >
+                Back to sign in
+              </button>
             )}
           </div>
         </form>

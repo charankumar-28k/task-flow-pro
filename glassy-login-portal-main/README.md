@@ -24,64 +24,66 @@ A full-stack task management web application built with **React**, **TanStack St
 
 ## Architecture
 
-| Feature | How |
-|---|---|
-| **Auth** | Supabase Auth — login, signup, forgot password, demo user |
-| **Authorization** | Row Level Security (RLS) — users only see/edit their own tasks |
-| **Real-time** | `supabase.channel` with `postgres_changes` subscription scoped to `user_id` |
-| **Responsive** | Glassmorphic layout with mobile sidebar toggle (hamburger menu) |
-| **CRUD** | Full create / read / update / delete via `@supabase/supabase-js` client |
-| **Routing** | TanStack Router v1 — file-based routes in `src/routes/` |
-| **State** | React `useState` + Supabase real-time for server state; `localStorage` for streaks/friends/teams |
-| **Styling** | Tailwind CSS v4 + custom glassmorphism utilities (`glass`, `glass-strong`, `glass-soft`) |
-| **Charts** | Recharts — `PieChart` for task overview, `AreaChart` for productivity trend |
-| **Forms** | Controlled React components with Radix UI primitives (`Select`, `Dialog`, `Checkbox`) |
-| **Notifications** | `sonner` toast library for success/error feedback |
-| **DB Migrations** | SQL migration files in `supabase/migrations/` — `profiles` and `tasks` tables with RLS |
-| **Type Safety** | Full TypeScript — Supabase types auto-generated in `src/integrations/supabase/types.ts` |
+| Feature           | How                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------ |
+| **Auth**          | Supabase Auth — login, signup, forgot password, demo user                                        |
+| **Authorization** | Row Level Security (RLS) — users only see/edit their own tasks                                   |
+| **Real-time**     | `supabase.channel` with `postgres_changes` subscription scoped to `user_id`                      |
+| **Responsive**    | Glassmorphic layout with mobile sidebar toggle (hamburger menu)                                  |
+| **CRUD**          | Full create / read / update / delete via `@supabase/supabase-js` client                          |
+| **Routing**       | TanStack Router v1 — file-based routes in `src/routes/`                                          |
+| **State**         | React `useState` + Supabase real-time for server state; `localStorage` for streaks/friends/teams |
+| **Styling**       | Tailwind CSS v4 + custom glassmorphism utilities (`glass`, `glass-strong`, `glass-soft`)         |
+| **Charts**        | Recharts — `PieChart` for task overview, `AreaChart` for productivity trend                      |
+| **Forms**         | Controlled React components with Radix UI primitives (`Select`, `Dialog`, `Checkbox`)            |
+| **Notifications** | `sonner` toast library for success/error feedback                                                |
+| **DB Migrations** | SQL migration files in `supabase/migrations/` — `profiles` and `tasks` tables with RLS           |
+| **Type Safety**   | Full TypeScript — Supabase types auto-generated in `src/integrations/supabase/types.ts`          |
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Frontend Framework | React 19 + TanStack Start |
-| Language | TypeScript 5 |
-| Styling | Tailwind CSS v4 + tw-animate-css |
-| UI Components | Radix UI primitives + shadcn/ui |
-| Backend / DB | Supabase (PostgreSQL + Auth + Realtime) |
-| Build Tool | Vite 8 |
-| Package Manager | Bun (or npm) |
-| Charts | Recharts |
-| Icons | Lucide React |
+| Layer              | Technology                              |
+| ------------------ | --------------------------------------- |
+| Frontend Framework | React 19 + TanStack Start               |
+| Language           | TypeScript 5                            |
+| Styling            | Tailwind CSS v4 + tw-animate-css        |
+| UI Components      | Radix UI primitives + shadcn/ui         |
+| Backend / DB       | Supabase (PostgreSQL + Auth + Realtime) |
+| Build Tool         | Vite 8                                  |
+| Package Manager    | Bun (or npm)                            |
+| Charts             | Recharts                                |
+| Icons              | Lucide React                            |
 
 ---
 
 ## Database Schema
 
 ### `public.profiles`
-| Column | Type | Notes |
-|---|---|---|
-| `id` | UUID | FK → `auth.users.id` |
-| `display_name` | TEXT | Auto-filled from email on signup |
-| `avatar_url` | TEXT | |
-| `created_at` | TIMESTAMPTZ | |
-| `updated_at` | TIMESTAMPTZ | Auto-updated via trigger |
+
+| Column         | Type        | Notes                            |
+| -------------- | ----------- | -------------------------------- |
+| `id`           | UUID        | FK → `auth.users.id`             |
+| `display_name` | TEXT        | Auto-filled from email on signup |
+| `avatar_url`   | TEXT        |                                  |
+| `created_at`   | TIMESTAMPTZ |                                  |
+| `updated_at`   | TIMESTAMPTZ | Auto-updated via trigger         |
 
 ### `public.tasks`
-| Column | Type | Notes |
-|---|---|---|
-| `id` | UUID | Primary key, auto-generated |
-| `user_id` | UUID | FK → `auth.users.id` |
-| `title` | TEXT | Required |
-| `description` | TEXT | Optional |
-| `category` | TEXT | `Work` / `Personal` / `Health` |
-| `priority` | TEXT | `High` / `Medium` / `Low` |
-| `status` | TEXT | `Pending` / `In Progress` / `Completed` / `Overdue` |
-| `due_date` | DATE | Optional |
-| `created_at` | TIMESTAMPTZ | |
-| `updated_at` | TIMESTAMPTZ | Auto-updated via trigger |
+
+| Column        | Type        | Notes                                               |
+| ------------- | ----------- | --------------------------------------------------- |
+| `id`          | UUID        | Primary key, auto-generated                         |
+| `user_id`     | UUID        | FK → `auth.users.id`                                |
+| `title`       | TEXT        | Required                                            |
+| `description` | TEXT        | Optional                                            |
+| `category`    | TEXT        | `Work` / `Personal` / `Health`                      |
+| `priority`    | TEXT        | `High` / `Medium` / `Low`                           |
+| `status`      | TEXT        | `Pending` / `In Progress` / `Completed` / `Overdue` |
+| `due_date`    | DATE        | Optional                                            |
+| `created_at`  | TIMESTAMPTZ |                                                     |
+| `updated_at`  | TIMESTAMPTZ | Auto-updated via trigger                            |
 
 **Row Level Security:** All task operations are restricted to `auth.uid() = user_id`.
 
@@ -143,6 +145,7 @@ supabase/
 ## To Run
 
 ### Prerequisites
+
 - [Node.js 18+](https://nodejs.org) or [Bun](https://bun.sh)
 - A [Supabase](https://supabase.com) project with the migrations applied
 
@@ -196,26 +199,26 @@ npm run preview
 
 ## Authentication
 
-| Flow | Details |
-|---|---|
-| Sign up | Email + password; confirmation email sent |
-| Sign in | Email + password |
-| Forgot password | Reset link sent to email, redirects to `/reset-password` |
-| Demo user | One-click sign in as `demo@taskflow.app` — auto-created on first use |
-| Sign out | Clears Supabase session, redirects to `/auth` |
+| Flow            | Details                                                              |
+| --------------- | -------------------------------------------------------------------- |
+| Sign up         | Email + password; confirmation email sent                            |
+| Sign in         | Email + password                                                     |
+| Forgot password | Reset link sent to email, redirects to `/reset-password`             |
+| Demo user       | One-click sign in as `demo@taskflow.app` — auto-created on first use |
+| Sign out        | Clears Supabase session, redirects to `/auth`                        |
 
 ---
 
 ## Available Scripts
 
-| Script | Description |
-|---|---|
-| `npm run dev` | Start Vite dev server with HMR |
-| `npm run build` | Production build |
-| `npm run build:dev` | Development build |
-| `npm run preview` | Preview production build locally |
-| `npm run lint` | ESLint check |
-| `npm run format` | Prettier formatting |
+| Script              | Description                      |
+| ------------------- | -------------------------------- |
+| `npm run dev`       | Start Vite dev server with HMR   |
+| `npm run build`     | Production build                 |
+| `npm run build:dev` | Development build                |
+| `npm run preview`   | Preview production build locally |
+| `npm run lint`      | ESLint check                     |
+| `npm run format`    | Prettier formatting              |
 
 ---
 

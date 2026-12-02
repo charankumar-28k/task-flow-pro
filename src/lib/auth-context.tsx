@@ -35,8 +35,10 @@ function deriveRole(user: User | null): UserRole {
 }
 
 const Ctx = createContext<AuthState>({
-  user: null, loading: true,
-  role: "member", isAdmin: false,
+  user: null,
+  loading: true,
+  role: "member",
+  isAdmin: false,
   signOut: async () => {},
   updateDisplayName: async () => {},
   updatePassword: async () => {},
@@ -51,7 +53,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(session?.user ? toUser(session.user) : null);
       setLoading(false);
     });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_e, session) => {
       setUser(session?.user ? toUser(session.user) : null);
       setLoading(false);
     });
@@ -64,11 +68,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const updateDisplayName = useCallback(async (name: string) => {
     await supabase.auth.updateUser({ data: { display_name: name } });
-    const { data: { user: u } } = await supabase.auth.getUser();
+    const {
+      data: { user: u },
+    } = await supabase.auth.getUser();
     if (u) {
       setUser(toUser(u));
-      await supabase.from("profiles").upsert({ id: u.id, display_name: name }, { onConflict: "id" });
-      await supabase.from("settings").upsert({ user_id: u.id, display_name: name }, { onConflict: "user_id" });
+      await supabase
+        .from("profiles")
+        .upsert({ id: u.id, display_name: name }, { onConflict: "id" });
+      await supabase
+        .from("settings")
+        .upsert({ user_id: u.id, display_name: name }, { onConflict: "user_id" });
     }
   }, []);
 
@@ -79,7 +89,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const role = deriveRole(user);
 
   return (
-    <Ctx.Provider value={{ user, loading, role, isAdmin: role === "admin", signOut, updateDisplayName, updatePassword }}>
+    <Ctx.Provider
+      value={{
+        user,
+        loading,
+        role,
+        isAdmin: role === "admin",
+        signOut,
+        updateDisplayName,
+        updatePassword,
+      }}
+    >
       {children}
     </Ctx.Provider>
   );

@@ -24,7 +24,7 @@ async function askGroq(messages: Message[]): Promise<string> {
       model: "openai/gpt-oss-20b",
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
-        ...messages.map(m => ({ role: m.role, content: m.content })),
+        ...messages.map((m) => ({ role: m.role, content: m.content })),
       ],
       temperature: 0.7,
       max_tokens: 1024,
@@ -66,16 +66,25 @@ export function FloatingChatbot() {
     setLoading(true);
     try {
       const reply = await askGroq(newMessages);
-      setMessages(prev => [...prev, { role: "assistant", content: reply }]);
+      setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
     } catch (err) {
-      setMessages(prev => [...prev, { role: "assistant", content: `⚠️ ${err instanceof Error ? err.message : "Something went wrong."}` }]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: `⚠️ ${err instanceof Error ? err.message : "Something went wrong."}`,
+        },
+      ]);
     } finally {
       setLoading(false);
     }
   }
 
   function handleKey(e: React.KeyboardEvent) {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      send();
+    }
   }
 
   return (
@@ -83,21 +92,31 @@ export function FloatingChatbot() {
       {/* Floating button */}
       {!open && (
         <button
-          onClick={() => { setOpen(true); setMinimized(false); }}
+          onClick={() => {
+            setOpen(true);
+            setMinimized(false);
+          }}
           title="Ask AI"
           className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full gradient-primary text-white shadow-2xl hover:scale-110 active:scale-95 transition-transform"
         >
           <MessageCircle className="h-6 w-6" />
-          <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-green-400 text-[9px] font-bold text-white">AI</span>
+          <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-green-400 text-[9px] font-bold text-white">
+            AI
+          </span>
         </button>
       )}
 
       {/* Chat window */}
       {open && (
-        <div className={`fixed bottom-6 right-6 z-50 flex flex-col rounded-3xl shadow-2xl transition-all duration-300 ${
-          minimized ? "h-14 w-72" : "h-[520px] w-[360px] sm:w-[400px]"
-        }`}
-          style={{ background: "rgba(255,255,255,0.75)", backdropFilter: "blur(24px)", border: "1px solid rgba(255,255,255,0.5)" }}
+        <div
+          className={`fixed bottom-6 right-6 z-50 flex flex-col rounded-3xl shadow-2xl transition-all duration-300 ${
+            minimized ? "h-14 w-72" : "h-[520px] w-[360px] sm:w-[400px]"
+          }`}
+          style={{
+            background: "rgba(255,255,255,0.75)",
+            backdropFilter: "blur(24px)",
+            border: "1px solid rgba(255,255,255,0.5)",
+          }}
         >
           {/* Header */}
           <div className="flex items-center gap-3 px-4 py-3 rounded-t-3xl gradient-primary text-white shrink-0">
@@ -106,12 +125,26 @@ export function FloatingChatbot() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold">AI Doubt Solver</p>
-              {!minimized && <p className="text-[10px] opacity-80 flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-green-300 inline-block" />Online · Powered by Groq</p>}
+              {!minimized && (
+                <p className="text-[10px] opacity-80 flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-green-300 inline-block" />
+                  Online · Powered by Groq
+                </p>
+              )}
             </div>
-            <button onClick={() => setMinimized(v => !v)} className="rounded-lg p-1.5 hover:bg-white/20 transition">
+            <button
+              onClick={() => setMinimized((v) => !v)}
+              className="rounded-lg p-1.5 hover:bg-white/20 transition"
+            >
               <Minus className="h-4 w-4" />
             </button>
-            <button onClick={() => { setOpen(false); setMinimized(false); }} className="rounded-lg p-1.5 hover:bg-white/20 transition">
+            <button
+              onClick={() => {
+                setOpen(false);
+                setMinimized(false);
+              }}
+              className="rounded-lg p-1.5 hover:bg-white/20 transition"
+            >
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -124,16 +157,23 @@ export function FloatingChatbot() {
                   <div className="text-center text-sm text-muted-foreground py-8 space-y-2">
                     <p className="text-2xl">🤖</p>
                     <p className="font-medium">Hi! I'm your AI tutor.</p>
-                    <p className="text-xs">Ask me anything — Java, aptitude, GK, concepts, quiz explanations…</p>
+                    <p className="text-xs">
+                      Ask me anything — Java, aptitude, GK, concepts, quiz explanations…
+                    </p>
                   </div>
                 )}
                 {messages.map((m, i) => (
-                  <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                    <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap ${
-                      m.role === "user"
-                        ? "gradient-primary text-white rounded-br-sm"
-                        : "bg-white/60 text-foreground rounded-bl-sm border border-white/50"
-                    }`}>
+                  <div
+                    key={i}
+                    className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+                  >
+                    <div
+                      className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap ${
+                        m.role === "user"
+                          ? "gradient-primary text-white rounded-br-sm"
+                          : "bg-white/60 text-foreground rounded-bl-sm border border-white/50"
+                      }`}
+                    >
                       {m.content}
                     </div>
                   </div>
@@ -152,7 +192,10 @@ export function FloatingChatbot() {
               {/* Clear button */}
               {messages.length > 0 && (
                 <div className="px-4 pb-1 flex justify-end">
-                  <button onClick={() => setMessages([])} className="text-xs text-muted-foreground hover:text-red-500 flex items-center gap-1 transition">
+                  <button
+                    onClick={() => setMessages([])}
+                    className="text-xs text-muted-foreground hover:text-red-500 flex items-center gap-1 transition"
+                  >
                     <Trash2 className="h-3 w-3" /> Clear chat
                   </button>
                 </div>
@@ -164,7 +207,7 @@ export function FloatingChatbot() {
                   <input
                     ref={inputRef}
                     value={input}
-                    onChange={e => setInput(e.target.value)}
+                    onChange={(e) => setInput(e.target.value)}
                     onKeyDown={handleKey}
                     placeholder="Ask a question…"
                     disabled={loading}

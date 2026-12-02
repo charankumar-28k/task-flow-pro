@@ -23,7 +23,7 @@ export default defineConfig({
         // Firebase v12 uses AsyncLocalStorage (a Node.js API) at module level.
         // Stub it out with a browser-safe implementation so the client bundle doesn't crash.
         "node:async_hooks": path.resolve("./src/stubs/async-hooks.ts"),
-        "async_hooks": path.resolve("./src/stubs/async-hooks.ts"),
+        async_hooks: path.resolve("./src/stubs/async-hooks.ts"),
       },
     },
     server: {
@@ -33,7 +33,7 @@ export default defineConfig({
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/api\/groq/, ""),
           headers: {
-            "Authorization": `Bearer ${GROQ_KEY}`,
+            Authorization: `Bearer ${GROQ_KEY}`,
           },
         },
       },

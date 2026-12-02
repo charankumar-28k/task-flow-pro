@@ -6,7 +6,11 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "TaskFlow — Organize your day with style" },
-      { name: "description", content: "TaskFlow is a glassmorphic task dashboard for tracking tasks, schedules, and productivity." },
+      {
+        name: "description",
+        content:
+          "TaskFlow is a glassmorphic task dashboard for tracking tasks, schedules, and productivity.",
+      },
     ],
   }),
   component: Index,

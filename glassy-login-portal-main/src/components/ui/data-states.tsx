@@ -3,9 +3,7 @@ import { Button } from "@/components/ui/button";
 
 /* ---------- Skeleton pulse block ---------- */
 function Sk({ className }: { className?: string }) {
-  return (
-    <div className={`animate-pulse rounded-2xl bg-white/30 ${className ?? ""}`} />
-  );
+  return <div className={`animate-pulse rounded-2xl bg-white/30 ${className ?? ""}`} />;
 }
 
 /* ---------- Dashboard skeleton (stat cards + table) ---------- */
@@ -72,13 +70,7 @@ export function TaskListSkeleton({ count = 5 }: { count?: number }) {
 }
 
 /* ---------- Generic error state ---------- */
-export function ErrorState({
-  message,
-  onRetry,
-}: {
-  message?: string;
-  onRetry?: () => void;
-}) {
+export function ErrorState({ message, onRetry }: { message?: string; onRetry?: () => void }) {
   return (
     <div className="glass-strong rounded-3xl p-10 flex flex-col items-center justify-center text-center gap-4">
       <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[oklch(0.85_0.16_15/0.4)]">
@@ -87,7 +79,8 @@ export function ErrorState({
       <div>
         <p className="font-semibold text-base">Failed to load tasks</p>
         <p className="mt-1 text-sm text-muted-foreground max-w-sm">
-          {message ?? "Something went wrong while fetching your data. Check your connection and try again."}
+          {message ??
+            "Something went wrong while fetching your data. Check your connection and try again."}
         </p>
       </div>
       {onRetry && (

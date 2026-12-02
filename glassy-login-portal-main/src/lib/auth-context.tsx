@@ -21,8 +21,10 @@ function deriveRole(user: User | null): UserRole {
 }
 
 const Ctx = createContext<AuthState>({
-  user: null, loading: true,
-  role: "member", isAdmin: false,
+  user: null,
+  loading: true,
+  role: "member",
+  isAdmin: false,
   signOut: async () => {},
   updateDisplayName: async () => {},
   updatePassword: async () => {},
@@ -38,7 +40,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
       setLoading(false);
     });
@@ -50,14 +54,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
   }, []);
 
-  const updateDisplayName = useCallback(async (name: string) => {
-    await supabase.auth.updateUser({ data: { display_name: name } });
-    if (user) {
-      await supabase.from("profiles").update({ display_name: name }).eq("id", user.id);
-    }
-    const { data: { user: updated } } = await supabase.auth.getUser();
-    setUser(updated);
-  }, [user]);
+  const updateDisplayName = useCallback(
+    async (name: string) => {
+      await supabase.auth.updateUser({ data: { display_name: name } });
+      if (user) {
+        await supabase.from("profiles").update({ display_name: name }).eq("id", user.id);
+      }
+      const {
+        data: { user: updated },
+      } = await supabase.auth.getUser();
+      setUser(updated);
+    },
+    [user],
+  );
 
   const updatePassword = useCallback(async (password: string) => {
     await supabase.auth.updateUser({ password });
@@ -66,11 +75,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const role = deriveRole(user);
 
   return (
-    <Ctx.Provider value={{
-      user, loading, role,
-      isAdmin: role === "admin",
-      signOut, updateDisplayName, updatePassword,
-    }}>
+    <Ctx.Provider
+      value={{
+        user,
+        loading,
+        role,
+        isAdmin: role === "admin",
+        signOut,
+        updateDisplayName,
+        updatePassword,
+      }}
+    >
       {children}
     </Ctx.Provider>
   );

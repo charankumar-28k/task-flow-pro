@@ -56,11 +56,7 @@ export async function fetchTasks(): Promise<ApiResult<Task[]>> {
 /** Fetch a single task by id */
 export async function fetchTask(id: string): Promise<ApiResult<Task>> {
   try {
-    const { data, error } = await supabase
-      .from("tasks")
-      .select("*")
-      .eq("id", id)
-      .single();
+    const { data, error } = await supabase.from("tasks").select("*").eq("id", id).single();
     if (error) return { data: null, error: normaliseError(error) };
     return { data: data as Task, error: null };
   } catch (e) {
@@ -71,11 +67,7 @@ export async function fetchTask(id: string): Promise<ApiResult<Task>> {
 /** Create a new task */
 export async function createTask(payload: TaskInsert): Promise<ApiResult<Task>> {
   try {
-    const { data, error } = await supabase
-      .from("tasks")
-      .insert(payload)
-      .select()
-      .single();
+    const { data, error } = await supabase.from("tasks").insert(payload).select().single();
     if (error) return { data: null, error: normaliseError(error) };
     return { data: data as Task, error: null };
   } catch (e) {
@@ -123,17 +115,72 @@ export async function seedSampleTasks(userId: string): Promise<void> {
     .select("id", { head: true, count: "exact" });
   if ((existing as any)?.length > 0) return;
 
-  const d = (offset: number) =>
-    new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
+  const d = (offset: number) => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
 
   const samples: TaskInsert[] = [
-    { user_id: userId, title: "UI/UX Design for Website",  description: "Redesign the landing page with new glassmorphic components.", category: "Work",     priority: "High",   status: "In Progress", due_date: d(0)  },
-    { user_id: userId, title: "Project Presentation",      description: "Prepare slide deck for quarterly review.",                    category: "Work",     priority: "Medium", status: "Pending",     due_date: d(1)  },
-    { user_id: userId, title: "API Integration",           description: "Connect front-end to the new REST endpoints.",                category: "Work",     priority: "High",   status: "In Progress", due_date: d(3)  },
-    { user_id: userId, title: "Grocery Shopping",          description: null,                                                          category: "Personal", priority: "Low",    status: "Pending",     due_date: d(4)  },
-    { user_id: userId, title: "Read Book",                 description: "Finish 'Deep Work' by Cal Newport.",                          category: "Personal", priority: "Low",    status: "Completed",   due_date: d(5)  },
-    { user_id: userId, title: "Workout",                   description: "30 min cardio + strength training.",                          category: "Health",   priority: "Medium", status: "Completed",   due_date: d(5)  },
-    { user_id: userId, title: "Learn React.js",            description: "Complete the TanStack Router tutorial.",                      category: "Work",     priority: "Medium", status: "Pending",     due_date: d(6)  },
+    {
+      user_id: userId,
+      title: "UI/UX Design for Website",
+      description: "Redesign the landing page with new glassmorphic components.",
+      category: "Work",
+      priority: "High",
+      status: "In Progress",
+      due_date: d(0),
+    },
+    {
+      user_id: userId,
+      title: "Project Presentation",
+      description: "Prepare slide deck for quarterly review.",
+      category: "Work",
+      priority: "Medium",
+      status: "Pending",
+      due_date: d(1),
+    },
+    {
+      user_id: userId,
+      title: "API Integration",
+      description: "Connect front-end to the new REST endpoints.",
+      category: "Work",
+      priority: "High",
+      status: "In Progress",
+      due_date: d(3),
+    },
+    {
+      user_id: userId,
+      title: "Grocery Shopping",
+      description: null,
+      category: "Personal",
+      priority: "Low",
+      status: "Pending",
+      due_date: d(4),
+    },
+    {
+      user_id: userId,
+      title: "Read Book",
+      description: "Finish 'Deep Work' by Cal Newport.",
+      category: "Personal",
+      priority: "Low",
+      status: "Completed",
+      due_date: d(5),
+    },
+    {
+      user_id: userId,
+      title: "Workout",
+      description: "30 min cardio + strength training.",
+      category: "Health",
+      priority: "Medium",
+      status: "Completed",
+      due_date: d(5),
+    },
+    {
+      user_id: userId,
+      title: "Learn React.js",
+      description: "Complete the TanStack Router tutorial.",
+      category: "Work",
+      priority: "Medium",
+      status: "Pending",
+      due_date: d(6),
+    },
   ];
 
   await supabase.from("tasks").insert(samples);
